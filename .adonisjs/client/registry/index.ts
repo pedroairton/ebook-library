@@ -138,6 +138,12 @@ const routes = {
     tokens: [{"old":"/books/:slug","type":0,"val":"books","end":""},{"old":"/books/:slug","type":1,"val":"slug","end":""}],
     types: placeholder as Registry['books.destroy']['types'],
   },
+  'books.download': {
+    methods: ["GET","HEAD"],
+    pattern: '/books/:slug/download',
+    tokens: [{"old":"/books/:slug/download","type":0,"val":"books","end":""},{"old":"/books/:slug/download","type":1,"val":"slug","end":""},{"old":"/books/:slug/download","type":0,"val":"download","end":""}],
+    types: placeholder as Registry['books.download']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

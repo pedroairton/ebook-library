@@ -271,4 +271,16 @@ export interface Registry {
       errorResponse: unknown
     }
   }
+  'books.download': {
+    methods: ["GET","HEAD"]
+    pattern: '/books/:slug/download'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { slug: ParamValue }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+    }
+  }
 }

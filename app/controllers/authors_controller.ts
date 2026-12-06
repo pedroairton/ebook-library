@@ -2,13 +2,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import Author from '../models/author.ts'
 import Book from '../models/book.ts'
 import { createAuthorValidator, updateAuthorValidator } from '../validators/author.ts'
+import { storeUpload } from '../helpers/upload.ts'
 
 export default class AuthorsController {
   async index({ inertia }: HttpContext) {
     const authors = await Author.query().withCount('books').orderBy('name', 'asc')
 
     return inertia.render('Authors/Index', {
-      authors,
+      authors: authors.map((author) => author.serialize()),
     })
   }
 
@@ -25,8 +26,7 @@ export default class AuthorsController {
     const photo = request.file('photo')
 
     if (photo) {
-      await photo.moveToDisk('authors')
-      photoPath = photo.filePath ?? `authors/${photo.fileName}`
+      photoPath = await storeUpload(photo, 'authors')
     }
 
     const author = await Author.create({
@@ -44,7 +44,7 @@ export default class AuthorsController {
     const author = await Author.query().where('slug', params.slug).preload('books').firstOrFail()
 
     return inertia.render('Authors/Show', {
-      author,
+      author: author.serialize(),
     })
   }
 
@@ -52,7 +52,7 @@ export default class AuthorsController {
     const author = await Author.query().where('slug', params.slug).firstOrFail()
 
     return inertia.render('Authors/Form', {
-      author,
+      author: author.serialize(),
     })
   }
 
@@ -75,8 +75,7 @@ export default class AuthorsController {
     const photo = request.file('photo')
 
     if (photo) {
-      await photo.moveToDisk('authors')
-      photoPath = photo.filePath ?? `authors/${photo.fileName}`
+      photoPath = await storeUpload(photo, 'authors')
     }
 
     author.name = payload.name

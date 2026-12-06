@@ -26,6 +26,7 @@ export type ScannedRoutes = {
     'books.edit': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'books.update': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'books.destroy': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
+    'books.download': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
   }
   GET: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
@@ -41,6 +42,7 @@ export type ScannedRoutes = {
     'books.create': { paramsTuple?: []; params?: {} }
     'books.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'books.edit': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
+    'books.download': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
   }
   HEAD: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
@@ -56,6 +58,7 @@ export type ScannedRoutes = {
     'books.create': { paramsTuple?: []; params?: {} }
     'books.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'books.edit': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
+    'books.download': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
   }
   POST: {
     'authors.store': { paramsTuple?: []; params?: {} }

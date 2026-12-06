@@ -41,65 +41,63 @@ function submit() {
 </script>
 
 <template>
-  <AppLayout>
-    <div class="page">
-      <div class="page-header">
-        <h1>
-          {{ props.author ? 'Editar autor' : 'Novo autor' }}
-        </h1>
+  <div class="page">
+    <div class="page-header">
+      <h1>
+        {{ props.author ? 'Editar autor' : 'Novo autor' }}
+      </h1>
 
-        <Link href="/authors" class="btn btn-secondary"> Voltar </Link>
+      <Link href="/authors" class="btn btn-secondary"> Voltar </Link>
+    </div>
+
+    <form class="form" enctype="multipart/form-data" @submit.prevent="submit">
+      <div class="field">
+        <label for="name">Nome</label>
+        <input id="name" v-model="form.name" type="text" placeholder="Ex.: Machado de Assis" />
+        <div v-if="form.errors.name" class="field-error">
+          {{ form.errors.name }}
+        </div>
       </div>
 
-      <form class="form" enctype="multipart/form-data" @submit.prevent="submit">
-        <div class="field">
-          <label for="name">Nome</label>
-          <input id="name" v-model="form.name" type="text" placeholder="Ex.: Machado de Assis" />
-          <div v-if="form.errors.name" class="field-error">
-            {{ form.errors.name }}
-          </div>
+      <div class="field">
+        <label for="description">Descrição</label>
+        <textarea
+          id="description"
+          v-model="form.description"
+          placeholder="Escreva uma breve descrição do autor..."
+        ></textarea>
+        <div v-if="form.errors.description" class="field-error">
+          {{ form.errors.description }}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="photo">Foto do autor</label>
+        <input
+          id="photo"
+          type="file"
+          accept="image/png, image/jpeg, image/jpg, image/webp"
+          @change="onPhotoChange"
+        />
+        <div v-if="form.errors.photo" class="field-error">
+          {{ form.errors.photo }}
         </div>
 
-        <div class="field">
-          <label for="description">Descrição</label>
-          <textarea
-            id="description"
-            v-model="form.description"
-            placeholder="Escreva uma breve descrição do autor..."
-          ></textarea>
-          <div v-if="form.errors.description" class="field-error">
-            {{ form.errors.description }}
-          </div>
-        </div>
+        <img
+          v-if="photoPreview"
+          :src="photoPreview"
+          class="preview"
+          alt="Pré-visualização da foto"
+        />
 
-        <div class="field">
-          <label for="photo">Foto do autor</label>
-          <input
-            id="photo"
-            type="file"
-            accept="image/png, image/jpeg, image/jpg, image/webp"
-            @change="onPhotoChange"
-          />
-          <div v-if="form.errors.photo" class="field-error">
-            {{ form.errors.photo }}
-          </div>
+        <p v-else-if="props.author?.photoPath">
+          Foto atual: <strong>{{ props.author.photoPath }}</strong>
+        </p>
+      </div>
 
-          <img
-            v-if="photoPreview"
-            :src="photoPreview"
-            class="preview"
-            alt="Pré-visualização da foto"
-          />
-
-          <p v-else-if="props.author?.photoPath">
-            Foto atual: <strong>{{ props.author.photoPath }}</strong>
-          </p>
-        </div>
-
-        <div>
-          <button type="submit" class="btn" :disabled="form.processing">Salvar</button>
-        </div>
-      </form>
-    </div>
-  </AppLayout>
+      <div>
+        <button type="submit" class="btn" :disabled="form.processing">Salvar</button>
+      </div>
+    </form>
+  </div>
 </template>

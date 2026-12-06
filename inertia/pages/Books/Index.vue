@@ -15,51 +15,58 @@ function destroy(book: Book) {
 </script>
 
 <template>
-  <AppLayout>
-    <div class="page">
-      <div class="page-header">
-        <h1>Livros</h1>
-        <Link href="/books/new" class="btn"> Novo livro </Link>
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <h1>Acervo</h1>
+        <p class="page-subtitle">
+          {{ books.length }} {{ books.length === 1 ? 'livro' : 'livros' }} na biblioteca
+        </p>
       </div>
 
-      <div v-if="books.length === 0" class="empty">Nenhum livro cadastrado.</div>
-
-      <table v-else class="table">
-        <thead>
-          <tr>
-            <th>Título</th>
-            <th>Autor</th>
-            <th>Categoria</th>
-            <th>Ano</th>
-            <th>Status</th>
-            <th>Ações</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr v-for="book in books" :key="book.id">
-            <td>{{ book.title }}</td>
-            <td>{{ book.author?.name ?? '-' }}</td>
-            <td>{{ book.category?.name ?? '-' }}</td>
-            <td>{{ book.publicationYear ?? '-' }}</td>
-            <td>
-              <span v-if="book.isPublished" class="badge success"> Publicado </span>
-              <span v-else class="badge warning"> Rascunho </span>
-            </td>
-            <td>
-              <div class="actions">
-                <Link :href="`/books/${book.slug}`" class="btn btn-secondary btn-small"> Ver </Link>
-
-                <Link :href="`/books/${book.slug}/edit`" class="btn btn-secondary btn-small">
-                  Editar
-                </Link>
-
-                <button class="btn btn-danger btn-small" @click="destroy(book)">Excluir</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <Link href="/books/new" class="btn"> + Novo livro </Link>
     </div>
-  </AppLayout>
+
+    <div v-if="books.length === 0" class="empty">
+      Nenhum livro cadastrado ainda. Que tal adicionar o primeiro?
+    </div>
+
+    <div v-else class="book-grid">
+      <article v-for="book in books" :key="book.id" class="book-card">
+        <Link :href="`/books/${book.slug}`" class="book-cover">
+          <img
+            v-if="book.coverPath"
+            :src="`/uploads/${book.coverPath}`"
+            :alt="`Capa de ${book.title}`"
+          />
+          <div v-else class="book-cover-fallback">
+            <span>{{ book.title.charAt(0) }}</span>
+          </div>
+        </Link>
+
+        <div class="book-info">
+          <h3>
+            <Link :href="`/books/${book.slug}`">{{ book.title }}</Link>
+          </h3>
+          <p class="book-meta">
+            {{ book.author?.name ?? 'Autor desconhecido' }}
+            <template v-if="book.publicationYear"> · {{ book.publicationYear }}</template>
+          </p>
+          <div class="book-tags">
+            <span v-if="book.isPublished" class="badge success">Publicado</span>
+            <span v-else class="badge warning">Rascunho</span>
+            <span class="tag">{{ book.category?.name ?? 'Sem categoria' }}</span>
+          </div>
+        </div>
+
+        <div class="actions book-actions">
+          <Link :href="`/books/${book.slug}`" class="btn btn-secondary btn-small"> Ver </Link>
+          <Link :href="`/books/${book.slug}/edit`" class="btn btn-secondary btn-small">
+            Editar
+          </Link>
+          <button class="btn btn-danger btn-small" @click="destroy(book)">Excluir</button>
+        </div>
+      </article>
+    </div>
+  </div>
 </template>

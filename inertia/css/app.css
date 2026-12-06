@@ -1,4 +1,4 @@
-:root {
+/* :root {
   --gray-1: oklch(98.5% 0 0);
   --gray-2: oklch(97% 0 0);
   --gray-3: oklch(92.2% 0 0);
@@ -45,7 +45,7 @@ h6 {
   color: var(--gray-12);
 }
 
-/* Header */
+
 header {
   max-width: 1440px;
   margin: auto;
@@ -71,7 +71,8 @@ header nav a.current {
   color: var(--gray-12);
 }
 
-/* Main */
+
+
 main {
   max-width: 1440px;
   margin: 0 30px;
@@ -130,7 +131,7 @@ main {
   color: var(--gray-6);
 }
 
-/* Form */
+
 .form-container {
   display: flex;
   flex-direction: column;
@@ -194,7 +195,7 @@ button:hover {
   background: var(--gray-10);
 }
 
-/* Alerts */
+
 .alert {
   background: #fff;
   position: relative;
@@ -233,4 +234,4 @@ button:hover {
   to {
     transform: scale(1);
   }
-}
+} */

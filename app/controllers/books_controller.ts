@@ -4,6 +4,8 @@ import Author from '../models/author.ts'
 import Category from '../models/category.ts'
 import Book from '../models/book.ts'
 import { createBookValidator, updateBookValidator } from '../validators/book.ts'
+import { storeUpload } from '../helpers/upload.ts'
+import drive from '@adonisjs/drive/services/main'
 
 export default class BooksController {
   async index({ inertia }: HttpContext) {
@@ -13,7 +15,7 @@ export default class BooksController {
       .orderBy('created_at', 'desc')
 
     return inertia.render('Books/Index', {
-      books,
+      books: books.map((book) => book.serialize()),
     })
   }
 
@@ -25,8 +27,8 @@ export default class BooksController {
 
     return inertia.render('Books/Form', {
       book: null,
-      authors,
-      categories,
+      authors: authors.map((author) => author.serialize()),
+      categories: categories.map((category) => category.serialize()),
     })
   }
 
@@ -40,16 +42,13 @@ export default class BooksController {
       return response.redirect().back()
     }
 
-    await pdf.moveToDisk('books')
-
-    const filePath = pdf.filePath ?? `books/${pdf.fileName}`
+    const filePath = await storeUpload(pdf, 'books')
 
     let coverPath: string | null = null
     const cover = request.file('cover')
 
     if (cover) {
-      await cover.moveToDisk('covers')
-      coverPath = cover.filePath ?? `covers/${cover.fileName}`
+      coverPath = await storeUpload(cover, 'covers')
     }
 
     const isPublished = payload.isPublished ?? true
@@ -87,7 +86,7 @@ export default class BooksController {
       .firstOrFail()
 
     return inertia.render('Books/Show', {
-      book,
+      book: book.serialize(),
     })
   }
 
@@ -100,9 +99,9 @@ export default class BooksController {
     ])
 
     return inertia.render('Books/Form', {
-      book,
-      authors,
-      categories,
+      book: book.serialize(),
+      authors: authors.map((author) => author.serialize()),
+      categories: categories.map((category) => category.serialize()),
     })
   }
 
@@ -114,9 +113,7 @@ export default class BooksController {
     const pdf = request.file('file')
 
     if (pdf) {
-      await pdf.moveToDisk('books')
-
-      book.filePath = pdf.filePath ?? `books/${pdf.fileName}`
+      book.filePath = await storeUpload(pdf, 'books')
       book.originalFileName = pdf.clientName
       book.mimeType = pdf.type && pdf.subtype ? `${pdf.type}/${pdf.subtype}` : 'application/pdf'
       book.fileSize = pdf.size
@@ -126,8 +123,7 @@ export default class BooksController {
     const cover = request.file('cover')
 
     if (cover) {
-      await cover.moveToDisk('covers')
-      book.coverPath = cover.filePath ?? `covers/${cover.fileName}`
+      book.coverPath = await storeUpload(cover, 'covers')
     }
 
     const isPublished = payload.isPublished ?? book.isPublished
@@ -169,5 +165,51 @@ export default class BooksController {
     session.flash('success', 'Livro excluído com sucesso.')
 
     return response.redirect().toPath('/books')
+  }
+
+  /**
+   * GET /books/:slug/download
+   *
+   * Serve o PDF do livro para leitura no navegador (inline)
+   * ou força o download com ?mode=download.
+   */
+  async download({ params, request, response }: HttpContext) {
+    const book = await Book.query().where('slug', params.slug).firstOrFail()
+
+    /**
+     * Por enquanto, apenas livros publicados podem ser lidos/baixados.
+     * Quando houver autenticação, basta liberar também para admins aqui.
+     */
+    if (!book.isPublished) {
+      return response.notFound()
+    }
+
+    const disk = drive.use()
+
+    if (!(await disk.exists(book.filePath))) {
+      return response.notFound('O arquivo deste livro não foi encontrado no armazenamento.')
+    }
+
+    const fileName = book.originalFileName || `${book.slug}.pdf`
+
+    // Nome "seguro" (ASCII) para o header + nome original via UTF-8
+    const asciiName = fileName.replace(/[^\x20-\x7E]/g, '_').replace(/"/g, "'")
+
+    // inline = abre no navegador | attachment = força download
+    const disposition = request.qs().mode === 'download' ? 'attachment' : 'inline'
+
+    response.header('Content-Type', book.mimeType || 'application/pdf')
+    response.header(
+      'Content-Disposition',
+      `${disposition}; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(fileName)}`
+    )
+
+    if (book.fileSize) {
+      response.header('Content-Length', String(book.fileSize))
+    }
+
+    const stream = await disk.getStream(book.filePath)
+
+    return response.stream(stream)
   }
 }

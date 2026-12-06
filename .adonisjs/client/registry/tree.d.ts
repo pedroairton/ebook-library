@@ -33,5 +33,6 @@ export interface ApiDefinition {
     edit: typeof routes['books.edit']
     update: typeof routes['books.update']
     destroy: typeof routes['books.destroy']
+    download: typeof routes['books.download']
   }
 }

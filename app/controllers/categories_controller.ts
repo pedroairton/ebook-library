@@ -8,7 +8,7 @@ export default class CategoriesController {
     const categories = await Category.query().withCount('books').orderBy('name', 'asc')
 
     return inertia.render('Categories/Index', {
-      categories,
+      categories: categories.map((category) => category.serialize()),
     })
   }
 
@@ -38,7 +38,7 @@ export default class CategoriesController {
       .firstOrFail()
 
     return inertia.render('Categories/Show', {
-      category,
+      category: category.serialize(),
     })
   }
 
@@ -46,7 +46,7 @@ export default class CategoriesController {
     const category = await Category.query().where('slug', params.slug).firstOrFail()
 
     return inertia.render('Categories/Form', {
-      category,
+      category: category.serialize(),
     })
   }
 
